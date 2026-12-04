@@ -120,12 +120,13 @@
                     </div>
 
                     <!-- 新增成員輸入框 -->
-                    <form id="addMemberForm" class="flex space-x-2 mb-4">
+                    <form id="addMemberForm" class="flex items-stretch gap-2 mb-4">
                         <input type="text" id="newMemberName" placeholder="輸入成員名字 (例如: 小明)" maxlength="12"
-                            class="flex-grow px-3.5 py-2 text-sm bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-800 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800 transition">
+                            class="min-w-0 w-full flex-1 px-3.5 py-2 text-sm bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-800 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800 transition">
                         <button type="submit" 
-                            class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition flex items-center shrink-0">
-                            <i data-lucide="plus" class="w-4 h-4 mr-1"></i> 新增
+                            class="px-3.5 sm:px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition flex items-center justify-center shrink-0 whitespace-nowrap">
+                            <i data-lucide="plus" class="w-4 h-4 mr-1 shrink-0"></i>
+                            <span>新增</span>
                         </button>
                     </form>
 

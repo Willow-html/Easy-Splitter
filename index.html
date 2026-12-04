@@ -1,13 +1,21 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" class="text-[16px]">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" id="themeColorMeta" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="輕鬆分帳">
     <title>輕鬆分帳 | 團體消費記帳與智慧結算</title>
-	<link rel="icon" type="image/png" href="icon.png">
-    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
     <!-- 引入 Google Fonts (Noto Sans TC 與 Inter) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,8 +25,6 @@
     <style>
         body {
             font-family: 'Inter', 'Noto Sans TC', sans-serif;
-            background-color: #f3f4f6;
-            color: #1f2937;
         }
         .tabular-nums {
             font-variant-numeric: tabular-nums;
@@ -29,12 +35,14 @@
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 4px;
+            background: transparent;
         }
         ::-webkit-scrollbar-thumb {
             background: #cbd5e1;
             border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
         }
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
@@ -50,28 +58,43 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col bg-gray-100 text-gray-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
 
     <!-- 頂部導覽列 -->
-    <header class="bg-white shadow-sm sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <header class="bg-white dark:bg-slate-900 shadow-sm dark:shadow-slate-950/60 border-b border-transparent dark:border-slate-800 sticky top-0 z-30 transition-colors duration-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 min-h-[4rem] flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center space-x-3">
-                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm flex items-center justify-center">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm flex items-center justify-center shrink-0">
                     <i data-lucide="receipt" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">輕鬆分帳</h1>
-                    <p class="text-xs text-gray-500 hidden sm:block">支援單人與多人付款、最小轉帳次數智慧結算</p>
+                    <h1 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white tracking-tight">輕鬆分帳</h1>
+                    <p class="text-xs text-gray-500 dark:text-slate-400 hidden md:block">支援單人與多人付款、最小轉帳次數智慧結算</p>
                 </div>
             </div>
             
-            <!-- 快捷操作按鈕 -->
-            <div class="flex items-center space-x-2">
-                <button onclick="loadDemoData()" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition flex items-center space-x-1.5" title="載入預設聚餐範例">
+            <!-- 快捷操作與外觀設定按鈕 -->
+            <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+                <!-- 字體大小切換 (小/中/大) -->
+                <div class="inline-flex items-center bg-gray-100 dark:bg-slate-800 p-0.5 rounded-lg border border-gray-200/60 dark:border-slate-700" title="切換顯示字體大小">
+                    <button type="button" id="fontBtn-sm" onclick="setFontSize('sm')" class="px-2 py-1 text-xs font-semibold rounded-md transition">小</button>
+                    <button type="button" id="fontBtn-md" onclick="setFontSize('md')" class="px-2 py-1 text-xs font-semibold rounded-md transition">中</button>
+                    <button type="button" id="fontBtn-lg" onclick="setFontSize('lg')" class="px-2 py-1 text-xs font-semibold rounded-md transition">大</button>
+                </div>
+
+                <!-- 深色/淺色模式切換按鈕 -->
+                <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="p-1.5 sm:px-2.5 sm:py-1.5 text-xs sm:text-sm font-medium text-gray-600 dark:text-amber-300 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 border border-gray-200/60 dark:border-slate-700 rounded-lg transition flex items-center space-x-1" title="切換淺色 / 深色模式">
+                    <i data-lucide="moon" id="themeIcon" class="w-4 h-4"></i>
+                    <span id="themeLabel" class="hidden sm:inline text-xs font-semibold">深色</span>
+                </button>
+
+                <div class="h-4 w-px bg-gray-200 dark:bg-slate-700 hidden sm:block"></div>
+
+                <button onclick="loadDemoData()" class="px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 rounded-lg transition flex items-center space-x-1.5" title="載入預設聚餐範例">
                     <i data-lucide="sparkles" class="w-4 h-4"></i>
                     <span>載入範例</span>
                 </button>
-                <button onclick="openResetModal()" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition flex items-center space-x-1.5" title="清空所有資料">
+                <button onclick="openResetModal()" class="px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 rounded-lg transition flex items-center space-x-1.5" title="清空所有資料">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">清空全部</span>
                 </button>
@@ -87,19 +110,19 @@
             <div class="lg:col-span-5 space-y-6">
                 
                 <!-- 1. 成員管理卡片 -->
-                <section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
+                <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800 p-5 sm:p-6 transition-colors duration-200">
                     <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-base sm:text-lg font-bold text-gray-800 flex items-center">
-                            <i data-lucide="users" class="w-5 h-5 text-indigo-500 mr-2"></i>
+                        <h2 class="text-base sm:text-lg font-bold text-gray-800 dark:text-slate-100 flex items-center">
+                            <i data-lucide="users" class="w-5 h-5 text-indigo-500 dark:text-indigo-400 mr-2"></i>
                             參與成員
-                            <span id="memberCountBadge" class="ml-2 px-2 py-0.5 text-xs font-semibold bg-gray-100 text-gray-600 rounded-full tabular-nums">0 人</span>
+                            <span id="memberCountBadge" class="ml-2 px-2 py-0.5 text-xs font-semibold bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 rounded-full tabular-nums">0 人</span>
                         </h2>
                     </div>
 
                     <!-- 新增成員輸入框 -->
                     <form id="addMemberForm" class="flex space-x-2 mb-4">
                         <input type="text" id="newMemberName" placeholder="輸入成員名字 (例如: 小明)" maxlength="12"
-                            class="flex-grow px-3.5 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                            class="flex-grow px-3.5 py-2 text-sm bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-800 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800 transition">
                         <button type="submit" 
                             class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition flex items-center shrink-0">
                             <i data-lucide="plus" class="w-4 h-4 mr-1"></i> 新增
@@ -113,13 +136,13 @@
                 </section>
 
                 <!-- 2. 新增 / 編輯消費項目卡片 -->
-                <section id="expenseFormSection" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6 transition-all">
+                <section id="expenseFormSection" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800 p-5 sm:p-6 transition-all duration-200">
                     <div class="flex items-center justify-between mb-4">
-                        <h2 id="expenseFormTitle" class="text-base sm:text-lg font-bold text-gray-800 flex items-center">
-                            <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-500 mr-2"></i>
+                        <h2 id="expenseFormTitle" class="text-base sm:text-lg font-bold text-gray-800 dark:text-slate-100 flex items-center">
+                            <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-500 dark:text-indigo-400 mr-2"></i>
                             新增一筆消費
                         </h2>
-                        <button type="button" id="cancelEditBtn" onclick="cancelEditExpense()" class="hidden text-xs font-medium text-gray-500 hover:text-gray-800 bg-gray-100 hover:bg-gray-200 px-2.5 py-1 rounded-lg transition flex items-center">
+                        <button type="button" id="cancelEditBtn" onclick="cancelEditExpense()" class="hidden text-xs font-medium text-gray-500 dark:text-slate-300 hover:text-gray-800 dark:hover:text-white bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 px-2.5 py-1 rounded-lg transition flex items-center">
                             <i data-lucide="x" class="w-3.5 h-3.5 mr-1"></i> 取消編輯
                         </button>
                     </div>
@@ -128,27 +151,27 @@
                         <!-- 項目名稱與總金額 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">消費項目名稱</label>
+                                <label class="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">消費項目名稱</label>
                                 <input type="text" id="expenseTitle" placeholder="例如: 燒肉大餐、民宿住宿" required
-                                    class="w-full px-3.5 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                                    class="w-full px-3.5 py-2 text-sm bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-800 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800 transition">
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-gray-600 mb-1">消費總金額 ($)</label>
+                                <label class="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">消費總金額 ($)</label>
                                 <input type="number" id="expenseAmount" placeholder="0" step="any" min="0.01" required
-                                    class="w-full px-3.5 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition font-semibold text-gray-800 tabular-nums">
+                                    class="w-full px-3.5 py-2 text-sm bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800 transition font-semibold text-gray-800 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 tabular-nums">
                             </div>
                         </div>
 
                         <!-- 付款人設定切換 Tab (支援單人與多人付款) -->
                         <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1.5">誰先墊付？(付款方式)</label>
-                            <div class="grid grid-cols-2 gap-2 p-1 bg-gray-100 rounded-xl mb-2.5">
+                            <label class="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1.5">誰先墊付？(付款方式)</label>
+                            <div class="grid grid-cols-2 gap-2 p-1 bg-gray-100 dark:bg-slate-800 rounded-xl mb-2.5">
                                 <button type="button" id="tabPayerSingle" onclick="switchPayerMode('single')"
-                                    class="py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white text-indigo-600 shadow-sm transition flex items-center justify-center">
+                                    class="py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition flex items-center justify-center">
                                     <i data-lucide="user" class="w-3.5 h-3.5 mr-1.5"></i> 單人付款
                                 </button>
                                 <button type="button" id="tabPayerMulti" onclick="switchPayerMode('multi')"
-                                    class="py-1.5 text-xs sm:text-sm font-medium rounded-lg text-gray-600 hover:text-gray-900 transition flex items-center justify-center">
+                                    class="py-1.5 text-xs sm:text-sm font-medium rounded-lg text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200 transition flex items-center justify-center">
                                     <i data-lucide="users" class="w-3.5 h-3.5 mr-1.5"></i> 多人付款
                                 </button>
                             </div>
@@ -156,58 +179,58 @@
                             <!-- 付款模式 A：單人付款下拉選單 -->
                             <div id="singlePayerContainer">
                                 <select id="expensePayer"
-                                    class="w-full px-3.5 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                                    class="w-full px-3.5 py-2 text-sm bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-800 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800 transition">
                                     <!-- 動態生成付款人選項 -->
                                 </select>
                             </div>
 
                             <!-- 付款模式 B：多人付款輸入列表 -->
-                            <div id="multiPayerContainer" class="hidden bg-indigo-50/40 rounded-xl p-3.5 border border-indigo-100">
+                            <div id="multiPayerContainer" class="hidden bg-indigo-50/40 dark:bg-indigo-950/25 rounded-xl p-3.5 border border-indigo-100 dark:border-indigo-900/50">
                                 <div class="flex items-center justify-between mb-2">
-                                    <span class="text-xs font-medium text-gray-600">輸入各出資人實際付款金額：</span>
-                                    <button type="button" onclick="autoFillRemainingPayer()" class="text-xs text-indigo-600 hover:underline font-medium flex items-center" title="將剩餘未付差額自動補入">
+                                    <span class="text-xs font-medium text-gray-600 dark:text-slate-300">輸入各出資人實際付款金額：</span>
+                                    <button type="button" onclick="autoFillRemainingPayer()" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium flex items-center" title="將剩餘未付差額自動補入">
                                         <i data-lucide="wand-2" class="w-3 h-3 mr-1"></i> 自動填入剩餘金額
                                     </button>
                                 </div>
                                 <div id="multiPayerInputs" class="space-y-2 max-h-44 overflow-y-auto pr-1">
                                     <!-- 動態生成多人出資輸入框 -->
                                 </div>
-                                <div id="multiPayerValidationText" class="mt-2.5 pt-2 border-t border-indigo-100 text-xs flex justify-between items-center font-medium tabular-nums">
-                                    <span class="text-gray-500">已出資: $0</span>
-                                    <span class="text-amber-600">差額: $0</span>
+                                <div id="multiPayerValidationText" class="mt-2.5 pt-2 border-t border-indigo-100 dark:border-indigo-900/50 text-xs flex justify-between items-center font-medium tabular-nums">
+                                    <span class="text-gray-500 dark:text-slate-400">已出資: $0</span>
+                                    <span class="text-amber-600 dark:text-amber-400">差額: $0</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- 分攤方式切換 Tab -->
                         <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1.5">誰該分這筆錢？(分攤方式)</label>
-                            <div class="grid grid-cols-2 gap-2 p-1 bg-gray-100 rounded-xl">
+                            <label class="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1.5">誰該分這筆錢？(分攤方式)</label>
+                            <div class="grid grid-cols-2 gap-2 p-1 bg-gray-100 dark:bg-slate-800 rounded-xl">
                                 <button type="button" id="tabEqual" onclick="switchSplitMode('equal')"
-                                    class="py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white text-indigo-600 shadow-sm transition flex items-center justify-center">
+                                    class="py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition flex items-center justify-center">
                                     <i data-lucide="divide" class="w-3.5 h-3.5 mr-1.5"></i> 平均分攤
                                 </button>
                                 <button type="button" id="tabCustom" onclick="switchSplitMode('custom')"
-                                    class="py-1.5 text-xs sm:text-sm font-medium rounded-lg text-gray-600 hover:text-gray-900 transition flex items-center justify-center">
+                                    class="py-1.5 text-xs sm:text-sm font-medium rounded-lg text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200 transition flex items-center justify-center">
                                     <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 mr-1.5"></i> 自訂分攤金額
                                 </button>
                             </div>
                         </div>
 
                         <!-- 分攤對象設定區塊 -->
-                        <div class="bg-gray-50 rounded-xl p-3.5 border border-gray-200/75">
+                        <div class="bg-gray-50 dark:bg-slate-800/60 rounded-xl p-3.5 border border-gray-200/75 dark:border-slate-700/80">
                             <!-- 模式 A：平均分攤勾選列表 -->
                             <div id="equalSplitContainer">
                                 <div class="flex items-center justify-between mb-2">
-                                    <span class="text-xs font-medium text-gray-600">勾選參與分攤的人：</span>
-                                    <button type="button" onclick="toggleSelectAllEqual()" class="text-xs text-indigo-600 hover:underline font-medium">
+                                    <span class="text-xs font-medium text-gray-600 dark:text-slate-300">勾選參與分攤的人：</span>
+                                    <button type="button" onclick="toggleSelectAllEqual()" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium">
                                         全選 / 全不選
                                     </button>
                                 </div>
                                 <div id="equalCheckboxes" class="grid grid-cols-2 gap-2">
                                     <!-- 動態生成勾選框 -->
                                 </div>
-                                <div id="equalPreviewText" class="mt-2.5 pt-2 border-t border-gray-200 text-xs text-gray-500 text-right tabular-nums">
+                                <div id="equalPreviewText" class="mt-2.5 pt-2 border-t border-gray-200 dark:border-slate-700 text-xs text-gray-500 dark:text-slate-400 text-right tabular-nums">
                                     每人約分攤: $0
                                 </div>
                             </div>
@@ -215,17 +238,17 @@
                             <!-- 模式 B：自訂金額輸入列表 -->
                             <div id="customSplitContainer" class="hidden">
                                 <div class="flex items-center justify-between mb-2">
-                                    <span class="text-xs font-medium text-gray-600">輸入每人應負擔金額：</span>
-                                    <button type="button" onclick="autoFillRemainingCustom()" class="text-xs text-indigo-600 hover:underline font-medium flex items-center" title="將剩餘金額分配給未填寫的人">
+                                    <span class="text-xs font-medium text-gray-600 dark:text-slate-300">輸入每人應負擔金額：</span>
+                                    <button type="button" onclick="autoFillRemainingCustom()" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium flex items-center" title="將剩餘金額分配給未填寫的人">
                                         <i data-lucide="wand-2" class="w-3 h-3 mr-1"></i> 自動填入剩餘金額
                                     </button>
                                 </div>
                                 <div id="customInputs" class="space-y-2 max-h-48 overflow-y-auto pr-1">
                                     <!-- 動態生成自訂金額輸入框 -->
                                 </div>
-                                <div id="customValidationText" class="mt-2.5 pt-2 border-t border-gray-200 text-xs flex justify-between items-center font-medium tabular-nums">
-                                    <span class="text-gray-500">已分攤: $0</span>
-                                    <span class="text-amber-600">剩餘未分配: $0</span>
+                                <div id="customValidationText" class="mt-2.5 pt-2 border-t border-gray-200 dark:border-slate-700 text-xs flex justify-between items-center font-medium tabular-nums">
+                                    <span class="text-gray-500 dark:text-slate-400">已分攤: $0</span>
+                                    <span class="text-amber-600 dark:text-amber-400">剩餘未分配: $0</span>
                                 </div>
                             </div>
                         </div>
@@ -244,14 +267,14 @@
             <div class="lg:col-span-7 space-y-6">
 
                 <!-- 3. 智慧結算與轉帳建議卡片 -->
-                <section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
+                <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800 p-5 sm:p-6 transition-colors duration-200">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                         <div>
-                            <h2 class="text-base sm:text-lg font-bold text-gray-800 flex items-center">
-                                <i data-lucide="scale" class="w-5 h-5 text-emerald-500 mr-2"></i>
+                            <h2 class="text-base sm:text-lg font-bold text-gray-800 dark:text-slate-100 flex items-center">
+                                <i data-lucide="scale" class="w-5 h-5 text-emerald-500 dark:text-emerald-400 mr-2"></i>
                                 智慧結算總覽
                             </h2>
-                            <p class="text-xs text-gray-500 mt-0.5">已自動計算最小轉帳次數的最佳路徑</p>
+                            <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">已自動計算最小轉帳次數的最佳路徑</p>
                         </div>
 
                         <!-- 一鍵複製結果按鈕 -->
@@ -264,23 +287,23 @@
 
                     <!-- 總消費統計橫幅 -->
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
-                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
-                            <p class="text-xs text-slate-500 font-medium">團體總支出</p>
-                            <p id="totalGroupSpend" class="text-lg sm:text-xl font-bold text-slate-800 mt-0.5 tabular-nums">$0</p>
+                        <div class="bg-slate-50 dark:bg-slate-800/80 p-3.5 rounded-xl border border-slate-100 dark:border-slate-700/70">
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">團體總支出</p>
+                            <p id="totalGroupSpend" class="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100 mt-0.5 tabular-nums">$0</p>
                         </div>
-                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
-                            <p class="text-xs text-slate-500 font-medium">消費筆數</p>
-                            <p id="totalExpenseCount" class="text-lg sm:text-xl font-bold text-slate-800 mt-0.5 tabular-nums">0 筆</p>
+                        <div class="bg-slate-50 dark:bg-slate-800/80 p-3.5 rounded-xl border border-slate-100 dark:border-slate-700/70">
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">消費筆數</p>
+                            <p id="totalExpenseCount" class="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100 mt-0.5 tabular-nums">0 筆</p>
                         </div>
-                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100 col-span-2 sm:col-span-1">
-                            <p class="text-xs text-slate-500 font-medium">需轉帳次數</p>
-                            <p id="totalTransferCount" class="text-lg sm:text-xl font-bold text-indigo-600 mt-0.5 tabular-nums">0 筆</p>
+                        <div class="bg-slate-50 dark:bg-slate-800/80 p-3.5 rounded-xl border border-slate-100 dark:border-slate-700/70 col-span-2 sm:col-span-1">
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">需轉帳次數</p>
+                            <p id="totalTransferCount" class="text-lg sm:text-xl font-bold text-indigo-600 dark:text-indigo-400 mt-0.5 tabular-nums">0 筆</p>
                         </div>
                     </div>
 
                     <!-- 最終轉帳建議清單 -->
                     <div class="mb-6">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3 flex items-center">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-slate-400 mb-3 flex items-center">
                             <i data-lucide="arrow-right-left" class="w-3.5 h-3.5 mr-1.5 text-indigo-400"></i> 最終轉帳建議 (誰給誰多少錢)
                         </h3>
                         <div id="settlementList" class="space-y-2.5">
@@ -290,20 +313,20 @@
 
                     <!-- 個人收支明細表 -->
                     <div>
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3 flex items-center">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-slate-400 mb-3 flex items-center">
                             <i data-lucide="pie-chart" class="w-3.5 h-3.5 mr-1.5 text-indigo-400"></i> 個人財務明細表
                         </h3>
-                        <div class="overflow-x-auto rounded-xl border border-gray-100">
+                        <div class="overflow-x-auto rounded-xl border border-gray-100 dark:border-slate-800">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="bg-gray-50/80 text-xs font-semibold text-gray-500 border-b border-gray-100">
+                                    <tr class="bg-gray-50/80 dark:bg-slate-800/90 text-xs font-semibold text-gray-500 dark:text-slate-400 border-b border-gray-100 dark:border-slate-800">
                                         <th class="py-2.5 px-3">成員</th>
                                         <th class="py-2.5 px-3 text-right">總墊付 (實付)</th>
                                         <th class="py-2.5 px-3 text-right">總分攤 (應付)</th>
                                         <th class="py-2.5 px-3 text-right">結算淨額</th>
                                     </tr>
                                 </thead>
-                                <tbody id="memberBalanceTable" class="divide-y divide-gray-100 text-sm tabular-nums">
+                                <tbody id="memberBalanceTable" class="divide-y divide-gray-100 dark:divide-slate-800 text-sm tabular-nums">
                                     <!-- 動態生成個人收支列 -->
                                 </tbody>
                             </table>
@@ -312,10 +335,10 @@
                 </section>
 
                 <!-- 4. 已新增消費明細列表卡片 -->
-                <section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
+                <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800 p-5 sm:p-6 transition-colors duration-200">
                     <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-base sm:text-lg font-bold text-gray-800 flex items-center">
-                            <i data-lucide="list-ordered" class="w-5 h-5 text-indigo-500 mr-2"></i>
+                        <h2 class="text-base sm:text-lg font-bold text-gray-800 dark:text-slate-100 flex items-center">
+                            <i data-lucide="list-ordered" class="w-5 h-5 text-indigo-500 dark:text-indigo-400 mr-2"></i>
                             消費紀錄明細
                         </h2>
                     </div>
@@ -330,9 +353,9 @@
     </main>
 
     <!-- 頁尾 -->
-    <footer class="bg-white border-t border-gray-100 py-4 mt-8">
-        <div class="max-w-6xl mx-auto px-4 text-center text-xs text-gray-400">
-            資料自動儲存於您的瀏覽器本機空間，安全隱私不外流。
+    <footer class="bg-white dark:bg-slate-900 border-t border-gray-100 dark:border-slate-800 py-4 mt-8 transition-colors duration-200">
+        <div class="max-w-6xl mx-auto px-4 text-center text-xs text-gray-400 dark:text-slate-500">
+            資料與顯示設定自動儲存於您的瀏覽器本機空間，安全隱私不外流。
         </div>
     </footer>
 
@@ -340,15 +363,15 @@
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
 
     <!-- 清空確認 Modal (取代原生 confirm) -->
-    <div id="resetModal" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 transform transition-all">
-            <div class="flex items-center justify-center w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto mb-4">
+    <div id="resetModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl shadow-xl max-w-sm w-full p-6 transform transition-all">
+            <div class="flex items-center justify-center w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 mx-auto mb-4">
                 <i data-lucide="alert-triangle" class="w-6 h-6"></i>
             </div>
-            <h3 class="text-lg font-bold text-center text-gray-900 mb-2">確定要清空所有資料嗎？</h3>
-            <p class="text-sm text-center text-gray-500 mb-6">此動作將會刪除所有的成員與消費紀錄，且無法復原。</p>
+            <h3 class="text-lg font-bold text-center text-gray-900 dark:text-white mb-2">確定要清空所有資料嗎？</h3>
+            <p class="text-sm text-center text-gray-500 dark:text-slate-400 mb-6">此動作將會刪除所有的成員與消費紀錄，且無法復原。</p>
             <div class="flex space-x-3">
-                <button onclick="closeResetModal()" class="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-xl transition">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 text-sm font-medium rounded-xl transition">
                     取消
                 </button>
                 <button onclick="confirmResetData()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-xl shadow-sm transition">
@@ -365,13 +388,19 @@
         // ==========================================
         const STORAGE_KEY = 'split_bill_app_data_v2';
         const LEGACY_STORAGE_KEY = 'split_bill_app_data_v1';
+        const PREFS_STORAGE_KEY = 'split_bill_ui_prefs_v1';
 
         let appState = {
-            members: [],         // 結構: [{ id: 'm1', name: '小明' }, ...]
-            expenses: [],        // 結構: [{ id: 'e1', title: '晚餐', amount: 1200, payerType: 'single'|'multi', payments: { 'm1': 1200 }, splitType: 'equal'|'custom', splits: { 'm1': 400, ... }, timestamp: 123456 }]
-            payerMode: 'single', // 當前表單付款模式: 'single' 或 'multi'
-            splitMode: 'equal',  // 當前表單分攤模式: 'equal' 或 'custom'
+            members: [],           // 結構: [{ id: 'm1', name: '小明' }, ...]
+            expenses: [],          // 結構: [{ id: 'e1', title: '晚餐', amount: 1200, payerType: 'single'|'multi', payments: { 'm1': 1200 }, splitType: 'equal'|'custom', splits: { 'm1': 400, ... }, timestamp: 123456 }]
+            payerMode: 'single',   // 當前表單付款模式: 'single' 或 'multi'
+            splitMode: 'equal',    // 當前表單分攤模式: 'equal' 或 'custom'
             editingExpenseId: null // 正在編輯的消費 ID (null 代表新增模式)
+        };
+
+        let uiPrefs = {
+            theme: 'light',        // 'light' 或 'dark'
+            fontSize: 'sm'         // 'sm' (16px, 目前預設), 'md' (18px), 'lg' (20px)
         };
 
         // 刷新 Lucide 圖示
@@ -379,6 +408,93 @@
             if (window.lucide) {
                 lucide.createIcons();
             }
+        }
+
+        // ==========================================
+        // 1.5 外觀設定 (字體大小與深淺色主題)
+        // ==========================================
+        function saveUiPrefs() {
+            try {
+                localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(uiPrefs));
+            } catch (e) {
+                console.error('無法儲存外觀設定:', e);
+            }
+        }
+
+        function loadUiPrefs() {
+            try {
+                const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.theme === 'dark' || parsed.theme === 'light') {
+                        uiPrefs.theme = parsed.theme;
+                    }
+                    if (['sm', 'md', 'lg'].includes(parsed.fontSize)) {
+                        uiPrefs.fontSize = parsed.fontSize;
+                    }
+                }
+            } catch (e) {
+                console.error('讀取外觀設定失敗:', e);
+            }
+            applyTheme(uiPrefs.theme, false);
+            applyFontSize(uiPrefs.fontSize, false);
+        }
+
+        function setFontSize(size) {
+            applyFontSize(size, true);
+        }
+
+        function applyFontSize(size, shouldSave = true) {
+            if (!['sm', 'md', 'lg'].includes(size)) size = 'sm';
+            uiPrefs.fontSize = size;
+
+            const sizeMap = {
+                sm: '16px', // 目前預設大小
+                md: '18px', // 中等字體 (+12.5%)
+                lg: '20px'  // 大字體 (+25%)
+            };
+            document.documentElement.style.fontSize = sizeMap[size];
+
+            ['sm', 'md', 'lg'].forEach(key => {
+                const btn = document.getElementById(`fontBtn-${key}`);
+                if (!btn) return;
+                if (key === size) {
+                    btn.className = 'px-2 py-1 text-xs font-semibold rounded-md bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-2xs transition';
+                } else {
+                    btn.className = 'px-2 py-1 text-xs font-medium rounded-md text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200 transition';
+                }
+            });
+
+            if (shouldSave) saveUiPrefs();
+        }
+
+        function toggleTheme() {
+            const nextTheme = uiPrefs.theme === 'dark' ? 'light' : 'dark';
+            applyTheme(nextTheme, true);
+        }
+
+        function applyTheme(theme, shouldSave = true) {
+            uiPrefs.theme = theme === 'dark' ? 'dark' : 'light';
+            const htmlEl = document.documentElement;
+            const themeMeta = document.getElementById('themeColorMeta');
+            const themeBtn = document.getElementById('themeToggleBtn');
+
+            if (uiPrefs.theme === 'dark') {
+                htmlEl.classList.add('dark');
+                if (themeMeta) themeMeta.setAttribute('content', '#0f172a');
+                if (themeBtn) {
+                    themeBtn.innerHTML = `<i data-lucide="sun" class="w-4 h-4"></i><span class="hidden sm:inline text-xs font-semibold">淺色</span>`;
+                }
+            } else {
+                htmlEl.classList.remove('dark');
+                if (themeMeta) themeMeta.setAttribute('content', '#ffffff');
+                if (themeBtn) {
+                    themeBtn.innerHTML = `<i data-lucide="moon" class="w-4 h-4"></i><span class="hidden sm:inline text-xs font-semibold">深色</span>`;
+                }
+            }
+
+            refreshIcons();
+            if (shouldSave) saveUiPrefs();
         }
 
         // 產生唯一 ID
@@ -423,7 +539,6 @@
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed.members) && Array.isArray(parsed.expenses)) {
                         appState.members = parsed.members;
-                        // 遷移正規化舊資料結構
                         appState.expenses = parsed.expenses.map(exp => {
                             if (!exp.payments && exp.payerId) {
                                 exp.payerType = 'single';
@@ -460,7 +575,7 @@
                     title: '包棟民宿住宿費 (多人付款)',
                     amount: 8000,
                     payerType: 'multi',
-                    payments: { [m1]: 5000, [m2]: 3000 }, // 小明付 5000，小華付 3000
+                    payments: { [m1]: 5000, [m2]: 3000 },
                     splitType: 'equal',
                     splits: { [m1]: 2000, [m2]: 2000, [m3]: 2000, [m4]: 2000 },
                     timestamp: Date.now() - 10800000
@@ -470,7 +585,7 @@
                     title: '碳佐麻里燒肉晚餐',
                     amount: 3600,
                     payerType: 'single',
-                    payments: { [m3]: 3600 }, // 小美單人全額墊付
+                    payments: { [m3]: 3600 },
                     splitType: 'equal',
                     splits: { [m1]: 900, [m2]: 900, [m3]: 900, [m4]: 900 },
                     timestamp: Date.now() - 7200000
@@ -480,7 +595,7 @@
                     title: '計程車車資 (餐廳到KTV)',
                     amount: 300,
                     payerType: 'single',
-                    payments: { [m2]: 300 }, // 小華先墊付，阿強沒搭車
+                    payments: { [m2]: 300 },
                     splitType: 'equal',
                     splits: { [m1]: 100, [m2]: 100, [m3]: 100 },
                     timestamp: Date.now() - 3600000
@@ -490,7 +605,7 @@
                     title: '手搖飲料與宵夜點心',
                     amount: 450,
                     payerType: 'multi',
-                    payments: { [m3]: 250, [m4]: 200 }, // 小美付 250，阿強付 200
+                    payments: { [m3]: 250, [m4]: 200 },
                     splitType: 'custom',
                     splits: { [m1]: 120, [m2]: 80, [m3]: 100, [m4]: 150 },
                     timestamp: Date.now() - 1800000
@@ -515,7 +630,7 @@
             const colors = {
                 success: 'bg-emerald-600 text-white',
                 error: 'bg-rose-600 text-white',
-                info: 'bg-gray-800 text-white'
+                info: 'bg-gray-800 dark:bg-slate-700 text-white'
             };
             const icons = {
                 success: 'check-circle-2',
@@ -529,12 +644,10 @@
             container.appendChild(toast);
             refreshIcons();
 
-            // 進場動畫
             requestAnimationFrame(() => {
                 toast.classList.remove('translate-y-2', 'opacity-0');
             });
 
-            // 3秒後自動消失
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 300);
@@ -569,7 +682,6 @@
 
             if (!name) return;
 
-            // 檢查是否重複名稱
             if (appState.members.some(m => m.name === name)) {
                 showToast(`成員「${name}」已經存在囉！`, 'error');
                 return;
@@ -590,7 +702,6 @@
             const member = appState.members.find(m => m.id === memberId);
             if (!member) return;
 
-            // 檢查該成員是否已參與任何消費紀錄 (作為任何一位出資人或分攤人)
             const isInvolved = appState.expenses.some(exp => {
                 const payments = getExpensePaymentsMap(exp);
                 const hasPaid = (payments[memberId] || 0) > 0;
@@ -612,8 +723,6 @@
         // ==========================================
         // 4. 新增/編輯消費表單、付款模式與分攤模式邏輯
         // ==========================================
-        
-        // 切換付款模式 ('single' 單人付款 / 'multi' 多人付款)
         function switchPayerMode(mode) {
             appState.payerMode = mode;
             const tabSingle = document.getElementById('tabPayerSingle');
@@ -621,21 +730,23 @@
             const singleContainer = document.getElementById('singlePayerContainer');
             const multiContainer = document.getElementById('multiPayerContainer');
 
+            const activeClass = 'py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition flex items-center justify-center';
+            const inactiveClass = 'py-1.5 text-xs sm:text-sm font-medium rounded-lg text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200 transition flex items-center justify-center';
+
             if (mode === 'single') {
-                tabSingle.className = 'py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white text-indigo-600 shadow-sm transition flex items-center justify-center';
-                tabMulti.className = 'py-1.5 text-xs sm:text-sm font-medium rounded-lg text-gray-600 hover:text-gray-900 transition flex items-center justify-center';
+                tabSingle.className = activeClass;
+                tabMulti.className = inactiveClass;
                 singleContainer.classList.remove('hidden');
                 multiContainer.classList.add('hidden');
             } else {
-                tabMulti.className = 'py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white text-indigo-600 shadow-sm transition flex items-center justify-center';
-                tabSingle.className = 'py-1.5 text-xs sm:text-sm font-medium rounded-lg text-gray-600 hover:text-gray-900 transition flex items-center justify-center';
+                tabMulti.className = activeClass;
+                tabSingle.className = inactiveClass;
                 multiContainer.classList.remove('hidden');
                 singleContainer.classList.add('hidden');
                 updateMultiPayerValidation();
             }
         }
 
-        // 切換分攤模式 ('equal' 平均分攤 / 'custom' 自訂分攤金額)
         function switchSplitMode(mode) {
             appState.splitMode = mode;
             const tabEqual = document.getElementById('tabEqual');
@@ -643,22 +754,24 @@
             const equalContainer = document.getElementById('equalSplitContainer');
             const customContainer = document.getElementById('customSplitContainer');
 
+            const activeClass = 'py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition flex items-center justify-center';
+            const inactiveClass = 'py-1.5 text-xs sm:text-sm font-medium rounded-lg text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200 transition flex items-center justify-center';
+
             if (mode === 'equal') {
-                tabEqual.className = 'py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white text-indigo-600 shadow-sm transition flex items-center justify-center';
-                tabCustom.className = 'py-1.5 text-xs sm:text-sm font-medium rounded-lg text-gray-600 hover:text-gray-900 transition flex items-center justify-center';
+                tabEqual.className = activeClass;
+                tabCustom.className = inactiveClass;
                 equalContainer.classList.remove('hidden');
                 customContainer.classList.add('hidden');
                 updateEqualPreview();
             } else {
-                tabCustom.className = 'py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white text-indigo-600 shadow-sm transition flex items-center justify-center';
-                tabEqual.className = 'py-1.5 text-xs sm:text-sm font-medium rounded-lg text-gray-600 hover:text-gray-900 transition flex items-center justify-center';
+                tabCustom.className = activeClass;
+                tabEqual.className = inactiveClass;
                 customContainer.classList.remove('hidden');
                 equalContainer.classList.add('hidden');
                 updateCustomValidation();
             }
         }
 
-        // 監聽總金額輸入，即時更新所有相關檢核預覽
         document.getElementById('expenseAmount').addEventListener('input', function() {
             if (appState.payerMode === 'multi') {
                 updateMultiPayerValidation();
@@ -670,7 +783,6 @@
             }
         });
 
-        // 即時更新多人出資檢核提示
         function updateMultiPayerValidation() {
             const totalAmount = parseFloat(document.getElementById('expenseAmount').value) || 0;
             const inputs = document.querySelectorAll('.multi-payer-input');
@@ -686,23 +798,22 @@
 
             let statusHtml = '';
             if (totalAmount === 0) {
-                statusHtml = `<span class="text-gray-400">請先輸入上方消費總金額</span>`;
+                statusHtml = `<span class="text-gray-400 dark:text-slate-500">請先輸入上方消費總金額</span>`;
             } else if (Math.abs(diff) < 0.01) {
-                statusHtml = `<span class="text-emerald-600 font-semibold flex items-center"><i data-lucide="check" class="w-3.5 h-3.5 mr-1"></i>出資總額完全相符！</span>`;
+                statusHtml = `<span class="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center"><i data-lucide="check" class="w-3.5 h-3.5 mr-1"></i>出資總額完全相符！</span>`;
             } else if (diff > 0) {
-                statusHtml = `<span class="text-amber-600 font-semibold">尚有差額未付: $${formatMoney(diff)}</span>`;
+                statusHtml = `<span class="text-amber-600 dark:text-amber-400 font-semibold">尚有差額未付: $${formatMoney(diff)}</span>`;
             } else {
-                statusHtml = `<span class="text-rose-600 font-semibold">出資已超出總額: $${formatMoney(Math.abs(diff))}</span>`;
+                statusHtml = `<span class="text-rose-600 dark:text-rose-400 font-semibold">出資已超出總額: $${formatMoney(Math.abs(diff))}</span>`;
             }
 
             validationEl.innerHTML = `
-                <span class="text-gray-600">已出資: $${formatMoney(paidSum)}</span>
+                <span class="text-gray-600 dark:text-slate-300">已出資: $${formatMoney(paidSum)}</span>
                 ${statusHtml}
             `;
             refreshIcons();
         }
 
-        // 自動填入剩餘金額 (多人付款模式：將剩餘差額補入最後一位未填寫或指定的欄位)
         function autoFillRemainingPayer() {
             const totalAmount = parseFloat(document.getElementById('expenseAmount').value) || 0;
             if (totalAmount <= 0) {
@@ -731,7 +842,6 @@
                 return;
             }
 
-            // 優先填入第一個尚未填寫的成員，若大家都已填寫則加到最後一位出資人身上
             const targetInput = emptyInputs.length > 0 ? emptyInputs[0] : inputs[inputs.length - 1];
             const currentVal = parseFloat(targetInput.value) || 0;
             targetInput.value = Math.round((currentVal + remaining) * 100) / 100;
@@ -739,7 +849,6 @@
             updateMultiPayerValidation();
         }
 
-        // 全選 / 全不選 (平均分攤)
         function toggleSelectAllEqual() {
             const checkboxes = document.querySelectorAll('.equal-member-checkbox');
             const allChecked = Array.from(checkboxes).every(cb => cb.checked);
@@ -747,7 +856,6 @@
             updateEqualPreview();
         }
 
-        // 即時更新平均分攤預覽文字
         function updateEqualPreview() {
             const amount = parseFloat(document.getElementById('expenseAmount').value) || 0;
             const checkedBoxes = document.querySelectorAll('.equal-member-checkbox:checked');
@@ -755,14 +863,13 @@
             const previewEl = document.getElementById('equalPreviewText');
 
             if (count === 0) {
-                previewEl.innerHTML = `<span class="text-rose-500 font-medium">請至少勾選 1 位分攤成員</span>`;
+                previewEl.innerHTML = `<span class="text-rose-500 dark:text-rose-400 font-medium">請至少勾選 1 位分攤成員</span>`;
             } else {
                 const perPerson = amount / count;
-                previewEl.innerHTML = `共 <span class="font-semibold text-gray-700">${count}</span> 人分攤，每人約 <span class="font-bold text-indigo-600">$${formatMoney(perPerson)}</span>`;
+                previewEl.innerHTML = `共 <span class="font-semibold text-gray-700 dark:text-slate-200">${count}</span> 人分攤，每人約 <span class="font-bold text-indigo-600 dark:text-indigo-400">$${formatMoney(perPerson)}</span>`;
             }
         }
 
-        // 即時更新自訂分攤金額檢核提示
         function updateCustomValidation() {
             const totalAmount = parseFloat(document.getElementById('expenseAmount').value) || 0;
             const inputs = document.querySelectorAll('.custom-member-input');
@@ -778,23 +885,22 @@
 
             let statusHtml = '';
             if (totalAmount === 0) {
-                statusHtml = `<span class="text-gray-400">請先輸入上方總金額</span>`;
+                statusHtml = `<span class="text-gray-400 dark:text-slate-500">請先輸入上方總金額</span>`;
             } else if (Math.abs(diff) < 0.01) {
-                statusHtml = `<span class="text-emerald-600 font-semibold flex items-center"><i data-lucide="check" class="w-3.5 h-3.5 mr-1"></i>分攤金額完全相符！</span>`;
+                statusHtml = `<span class="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center"><i data-lucide="check" class="w-3.5 h-3.5 mr-1"></i>分攤金額完全相符！</span>`;
             } else if (diff > 0) {
-                statusHtml = `<span class="text-amber-600 font-semibold">尚有未分配: $${formatMoney(diff)}</span>`;
+                statusHtml = `<span class="text-amber-600 dark:text-amber-400 font-semibold">尚有未分配: $${formatMoney(diff)}</span>`;
             } else {
-                statusHtml = `<span class="text-rose-600 font-semibold">已超出總額: $${formatMoney(Math.abs(diff))}</span>`;
+                statusHtml = `<span class="text-rose-600 dark:text-rose-400 font-semibold">已超出總額: $${formatMoney(Math.abs(diff))}</span>`;
             }
 
             validationEl.innerHTML = `
-                <span class="text-gray-600">已分攤: $${formatMoney(allocated)}</span>
+                <span class="text-gray-600 dark:text-slate-300">已分攤: $${formatMoney(allocated)}</span>
                 ${statusHtml}
             `;
             refreshIcons();
         }
 
-        // 自動填入剩餘金額 (自訂分攤模式：平均分配給未填寫的人)
         function autoFillRemainingCustom() {
             const totalAmount = parseFloat(document.getElementById('expenseAmount').value) || 0;
             if (totalAmount <= 0) {
@@ -826,7 +932,6 @@
                 return;
             }
 
-            // 平均分配給未填寫的人，處理除不盡的尾差
             const baseShare = Math.floor((remaining / emptyInputs.length) * 100) / 100;
             let remainderCents = Math.round((remaining - baseShare * emptyInputs.length) * 100);
 
@@ -842,25 +947,21 @@
             updateCustomValidation();
         }
 
-        // 進入編輯消費模式
         function startEditExpense(expenseId) {
             const exp = appState.expenses.find(e => e.id === expenseId);
             if (!exp) return;
 
             appState.editingExpenseId = expenseId;
 
-            // 更新表單標題與按鈕樣式
             const section = document.getElementById('expenseFormSection');
             section.classList.add('ring-2', 'ring-indigo-500');
-            document.getElementById('expenseFormTitle').innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-indigo-600 mr-2"></i> 編輯消費紀錄`;
+            document.getElementById('expenseFormTitle').innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-indigo-600 dark:text-indigo-400 mr-2"></i> 編輯消費紀錄`;
             document.getElementById('cancelEditBtn').classList.remove('hidden');
             document.getElementById('submitExpenseBtnText').textContent = '儲存修改';
 
-            // 填入基本資料
             document.getElementById('expenseTitle').value = exp.title;
             document.getElementById('expenseAmount').value = exp.amount;
 
-            // 還原付款人設定
             const payments = getExpensePaymentsMap(exp);
             const payerEntries = Object.entries(payments).filter(([, val]) => val > 0);
             const isMultiPayer = exp.payerType === 'multi' || payerEntries.length > 1;
@@ -878,7 +979,6 @@
                 document.getElementById('expensePayer').value = singlePayerId;
             }
 
-            // 還原分攤設定
             if (exp.splitType === 'custom') {
                 switchSplitMode('custom');
                 document.querySelectorAll('.custom-member-input').forEach(inp => {
@@ -898,13 +998,12 @@
             section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
-        // 取消編輯模式，恢復為新增消費表單
         function cancelEditExpense(silent = false) {
             appState.editingExpenseId = null;
 
             const section = document.getElementById('expenseFormSection');
             section.classList.remove('ring-2', 'ring-indigo-500');
-            document.getElementById('expenseFormTitle').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-indigo-500 mr-2"></i> 新增一筆消費`;
+            document.getElementById('expenseFormTitle').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-indigo-500 dark:text-indigo-400 mr-2"></i> 新增一筆消費`;
             document.getElementById('cancelEditBtn').classList.add('hidden');
             document.getElementById('submitExpenseBtnText').textContent = '加入這筆消費';
 
@@ -921,7 +1020,6 @@
             }
         }
 
-        // 送出新增或編輯消費表單
         document.getElementById('addExpenseForm').addEventListener('submit', function(e) {
             e.preventDefault();
 
@@ -940,7 +1038,6 @@
 
             const roundedAmount = Math.round(amount * 100) / 100;
 
-            // 1. 驗證並收集付款資料 (單人或多人付款)
             const payments = {};
             if (appState.payerMode === 'single') {
                 const payerId = document.getElementById('expensePayer').value;
@@ -975,7 +1072,6 @@
                 }
             }
 
-            // 2. 驗證並收集分攤資料 (平均或自訂分攤)
             const splits = {};
             if (appState.splitMode === 'equal') {
                 const checkedBoxes = Array.from(document.querySelectorAll('.equal-member-checkbox:checked'));
@@ -984,7 +1080,6 @@
                     return;
                 }
 
-                // 精確分攤計算，避免浮點數誤差 (將多出的 0.01 分給前幾位)
                 const count = checkedBoxes.length;
                 const baseShare = Math.floor((roundedAmount / count) * 100) / 100;
                 let remainderCents = Math.round((roundedAmount - baseShare * count) * 100);
@@ -1025,11 +1120,9 @@
                 }
             }
 
-            // 判斷實際儲存的付款類型 (若多人模式只填了一人，自動視為單人付款更簡潔)
             const actualPayerType = Object.keys(payments).length > 1 ? 'multi' : 'single';
 
             if (appState.editingExpenseId) {
-                // 更新現有消費紀錄
                 const idx = appState.expenses.findIndex(e => e.id === appState.editingExpenseId);
                 if (idx !== -1) {
                     appState.expenses[idx] = {
@@ -1047,7 +1140,6 @@
                 renderAll();
                 showToast(`已更新消費「${title}」`, 'success');
             } else {
-                // 新增消費紀錄
                 const newExpense = {
                     id: generateId('e'),
                     title,
@@ -1062,7 +1154,6 @@
                 appState.expenses.unshift(newExpense);
                 saveState();
 
-                // 重置表單欄位
                 document.getElementById('expenseTitle').value = '';
                 document.getElementById('expenseAmount').value = '';
                 
@@ -1071,7 +1162,6 @@
             }
         });
 
-        // 刪除單筆消費紀錄
         function deleteExpense(expenseId) {
             if (appState.editingExpenseId === expenseId) {
                 cancelEditExpense(true);
@@ -1083,28 +1173,25 @@
         }
 
         // ==========================================
-        // 5. 核心演算法：智慧結算與最小轉帳次數 (貪婪演算法)
+        // 5. 核心演算法：智慧結算與最小轉帳次數
         // ==========================================
         function calculateSettlement() {
-            // 初始化每位成員的統計資料
             const stats = {};
             appState.members.forEach(m => {
                 stats[m.id] = {
                     id: m.id,
                     name: m.name,
-                    paid: 0,      // 總墊付金額 (實付)
-                    owed: 0,      // 總應分攤金額 (應付)
-                    net: 0        // 淨額 = paid - owed (正數代表應收回，負數代表應支付)
+                    paid: 0,
+                    owed: 0,
+                    net: 0
                 };
             });
 
             let totalGroupSpend = 0;
 
-            // 累加所有消費紀錄
             appState.expenses.forEach(exp => {
                 totalGroupSpend += exp.amount;
 
-                // 1. 累加所有出資人的實際墊付金額 (支援單人與多人付款)
                 const payments = getExpensePaymentsMap(exp);
                 Object.entries(payments).forEach(([payerId, paidAmount]) => {
                     if (stats[payerId]) {
@@ -1112,7 +1199,6 @@
                     }
                 });
 
-                // 2. 累加各分攤者的應付金額
                 if (exp.splits) {
                     Object.entries(exp.splits).forEach(([mId, share]) => {
                         if (stats[mId]) {
@@ -1122,9 +1208,8 @@
                 }
             });
 
-            // 計算淨額並分類債務人 (Debtors) 與債權人 (Creditors)
-            const debtors = [];   // 淨額 < 0 (需要付錢給別人)
-            const creditors = []; // 淨額 > 0 (應該向別人收錢)
+            const debtors = [];
+            const creditors = [];
 
             Object.values(stats).forEach(s => {
                 s.paid = Math.round(s.paid * 100) / 100;
@@ -1138,18 +1223,15 @@
                 }
             });
 
-            // 貪婪演算法配對：每次找最大債務人與最大債權人進行沖銷，實現最小轉帳次數
             const transactions = [];
 
             while (debtors.length > 0 && creditors.length > 0) {
-                // 依金額由大到小排序
                 debtors.sort((a, b) => b.amount - a.amount);
                 creditors.sort((a, b) => b.amount - a.amount);
 
                 const maxDebtor = debtors[0];
                 const maxCreditor = creditors[0];
 
-                // 轉帳金額取兩者較小值
                 const transferAmount = Math.round(Math.min(maxDebtor.amount, maxCreditor.amount) * 100) / 100;
 
                 if (transferAmount > 0) {
@@ -1162,11 +1244,9 @@
                     });
                 }
 
-                // 更新剩餘債務與債權
                 maxDebtor.amount = Math.round((maxDebtor.amount - transferAmount) * 100) / 100;
                 maxCreditor.amount = Math.round((maxCreditor.amount - transferAmount) * 100) / 100;
 
-                // 若已結清 (誤差小於 0.01) 則移出佇列
                 if (maxDebtor.amount < 0.01) debtors.shift();
                 if (maxCreditor.amount < 0.01) creditors.shift();
             }
@@ -1189,32 +1269,30 @@
             refreshIcons();
         }
 
-        // 渲染成員列表
         function renderMembers() {
             const listEl = document.getElementById('memberList');
             const badgeEl = document.getElementById('memberCountBadge');
             badgeEl.textContent = `${appState.members.length} 人`;
 
             if (appState.members.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-gray-400 py-2">目前還沒有成員，請在上方輸入名字新增。</p>`;
+                listEl.innerHTML = `<p class="text-xs text-gray-400 dark:text-slate-500 py-2">目前還沒有成員，請在上方輸入名字新增。</p>`;
                 return;
             }
 
             listEl.innerHTML = appState.members.map(m => `
-                <div class="inline-flex items-center bg-indigo-50/80 border border-indigo-100 text-indigo-800 px-3 py-1.5 rounded-xl text-sm font-medium group transition hover:bg-indigo-100">
+                <div class="inline-flex items-center bg-indigo-50/80 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900/60 text-indigo-800 dark:text-indigo-200 px-3 py-1.5 rounded-xl text-sm font-medium group transition hover:bg-indigo-100 dark:hover:bg-indigo-900/60">
                     <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center mr-2 font-bold">
                         ${escapeHtml(m.name.charAt(0))}
                     </span>
                     <span>${escapeHtml(m.name)}</span>
                     <button type="button" onclick="removeMember('${m.id}')" 
-                        class="ml-2 text-indigo-400 hover:text-rose-600 focus:outline-none transition flex items-center" title="移除成員">
+                        class="ml-2 text-indigo-400 hover:text-rose-600 dark:hover:text-rose-400 focus:outline-none transition flex items-center" title="移除成員">
                         <i data-lucide="x" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
             `).join('');
         }
 
-        // 渲染消費表單內的動態選項 (單人付款選單、多人出資輸入框、平均分攤勾選框、自訂分攤輸入框)
         function renderExpenseFormControls() {
             const payerSelect = document.getElementById('expensePayer');
             const multiPayerContainer = document.getElementById('multiPayerInputs');
@@ -1225,49 +1303,45 @@
 
             if (appState.members.length === 0) {
                 payerSelect.innerHTML = `<option value="">-- 請先新增成員 --</option>`;
-                multiPayerContainer.innerHTML = `<p class="text-xs text-gray-400">尚無成員可設定出資</p>`;
-                equalContainer.innerHTML = `<p class="text-xs text-gray-400 col-span-2">尚無成員可選擇</p>`;
-                customContainer.innerHTML = `<p class="text-xs text-gray-400">尚無成員可設定</p>`;
+                multiPayerContainer.innerHTML = `<p class="text-xs text-gray-400 dark:text-slate-500">尚無成員可設定出資</p>`;
+                equalContainer.innerHTML = `<p class="text-xs text-gray-400 dark:text-slate-500 col-span-2">尚無成員可選擇</p>`;
+                customContainer.innerHTML = `<p class="text-xs text-gray-400 dark:text-slate-500">尚無成員可設定</p>`;
                 updateMultiPayerValidation();
                 updateEqualPreview();
                 updateCustomValidation();
                 return;
             }
 
-            // 1. 單人付款人選單
             payerSelect.innerHTML = appState.members.map(m => 
                 `<option value="${m.id}" ${m.id === currentPayer ? 'selected' : ''}>${escapeHtml(m.name)}</option>`
             ).join('');
 
-            // 2. 多人付款輸入框
             multiPayerContainer.innerHTML = appState.members.map(m => `
-                <div class="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-indigo-100">
-                    <span class="text-sm text-gray-700 font-medium truncate mr-2">${escapeHtml(m.name)}</span>
+                <div class="flex items-center justify-between bg-white dark:bg-slate-800 px-3 py-1.5 rounded-lg border border-indigo-100 dark:border-slate-700">
+                    <span class="text-sm text-gray-700 dark:text-slate-200 font-medium truncate mr-2">${escapeHtml(m.name)}</span>
                     <div class="relative w-28 shrink-0">
-                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs">$</span>
+                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500 text-xs">$</span>
                         <input type="number" step="any" min="0" placeholder="0" data-member-id="${m.id}" oninput="updateMultiPayerValidation()"
-                            class="multi-payer-input w-full pl-6 pr-2 py-1 text-sm text-right bg-gray-50 border border-gray-200 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white tabular-nums">
+                            class="multi-payer-input w-full pl-6 pr-2 py-1 text-sm text-right bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 text-gray-800 dark:text-slate-100 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-900 tabular-nums">
                     </div>
                 </div>
             `).join('');
 
-            // 3. 平均分攤勾選框 (預設全選)
             equalContainer.innerHTML = appState.members.map(m => `
-                <label class="flex items-center space-x-2 bg-white px-3 py-2 rounded-lg border border-gray-200 cursor-pointer hover:border-indigo-300 transition select-none">
+                <label class="flex items-center space-x-2 bg-white dark:bg-slate-800 px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-700 cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-500 transition select-none">
                     <input type="checkbox" value="${m.id}" checked onchange="updateEqualPreview()"
-                        class="equal-member-checkbox w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500">
-                    <span class="text-sm text-gray-700 truncate">${escapeHtml(m.name)}</span>
+                        class="equal-member-checkbox w-4 h-4 text-indigo-600 rounded border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 focus:ring-indigo-500">
+                    <span class="text-sm text-gray-700 dark:text-slate-200 truncate">${escapeHtml(m.name)}</span>
                 </label>
             `).join('');
 
-            // 4. 自訂分攤金額輸入框
             customContainer.innerHTML = appState.members.map(m => `
-                <div class="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-gray-200">
-                    <span class="text-sm text-gray-700 font-medium truncate mr-2">${escapeHtml(m.name)}</span>
+                <div class="flex items-center justify-between bg-white dark:bg-slate-800 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-slate-700">
+                    <span class="text-sm text-gray-700 dark:text-slate-200 font-medium truncate mr-2">${escapeHtml(m.name)}</span>
                     <div class="relative w-28 shrink-0">
-                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs">$</span>
+                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500 text-xs">$</span>
                         <input type="number" step="any" min="0" placeholder="0" data-member-id="${m.id}" oninput="updateCustomValidation()"
-                            class="custom-member-input w-full pl-6 pr-2 py-1 text-sm text-right bg-gray-50 border border-gray-200 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white tabular-nums">
+                            class="custom-member-input w-full pl-6 pr-2 py-1 text-sm text-right bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 text-gray-800 dark:text-slate-100 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-900 tabular-nums">
                     </div>
                 </div>
             `).join('');
@@ -1277,16 +1351,15 @@
             updateCustomValidation();
         }
 
-        // 渲染消費紀錄明細列表
         function renderExpensesList() {
             const listEl = document.getElementById('expenseList');
 
             if (appState.expenses.length === 0) {
                 listEl.innerHTML = `
-                    <div class="text-center py-10 px-4 bg-gray-50/50 rounded-xl border border-dashed border-gray-200">
-                        <i data-lucide="receipt" class="w-8 h-8 text-gray-300 mx-auto mb-2"></i>
-                        <p class="text-sm text-gray-500 font-medium">目前還沒有任何消費紀錄</p>
-                        <p class="text-xs text-gray-400 mt-1">從左側新增第一筆消費，或點擊右上角「載入範例」體驗！</p>
+                    <div class="text-center py-10 px-4 bg-gray-50/50 dark:bg-slate-800/40 rounded-xl border border-dashed border-gray-200 dark:border-slate-700">
+                        <i data-lucide="receipt" class="w-8 h-8 text-gray-300 dark:text-slate-600 mx-auto mb-2"></i>
+                        <p class="text-sm text-gray-500 dark:text-slate-400 font-medium">目前還沒有任何消費紀錄</p>
+                        <p class="text-xs text-gray-400 dark:text-slate-500 mt-1">從左側新增第一筆消費，或點擊右上角「載入範例」體驗！</p>
                     </div>
                 `;
                 return;
@@ -1301,16 +1374,15 @@
                 const splitEntries = Object.entries(exp.splits || {});
                 const isEditing = appState.editingExpenseId === exp.id;
 
-                // 產生付款人資訊標示 (支援單人墊付與多人付款明細)
                 let payerInfoHtml = '';
                 if (payerEntries.length > 1) {
                     const payerDetails = payerEntries.map(([pId, pAmt]) => {
                         const pName = memberMap[pId] || '未知';
-                        return `<span class="inline-flex items-center font-medium text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-md mr-1 mb-1">${escapeHtml(pName)} 付 $${formatMoney(pAmt)}</span>`;
+                        return `<span class="inline-flex items-center font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-100 dark:border-indigo-900/60 px-2 py-0.5 rounded-md mr-1 mb-1">${escapeHtml(pName)} 付 $${formatMoney(pAmt)}</span>`;
                     }).join('');
                     payerInfoHtml = `
                         <div class="flex items-center flex-wrap gap-1">
-                            <span class="text-[11px] font-semibold text-indigo-600 mr-1 flex items-center">
+                            <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mr-1 flex items-center">
                                 <i data-lucide="users" class="w-3 h-3 mr-1"></i> 多人出資：
                             </span>
                             ${payerDetails}
@@ -1320,8 +1392,8 @@
                     const singlePayerId = payerEntries.length > 0 ? payerEntries[0][0] : exp.payerId;
                     const payerName = memberMap[singlePayerId] || '未知成員';
                     payerInfoHtml = `
-                        <div class="text-xs text-gray-500 flex items-center">
-                            <span class="inline-flex items-center font-medium text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md mr-2">
+                        <div class="text-xs text-gray-500 dark:text-slate-400 flex items-center">
+                            <span class="inline-flex items-center font-medium text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/70 px-2 py-0.5 rounded-md mr-2">
                                 <i data-lucide="wallet" class="w-3 h-3 mr-1"></i> ${escapeHtml(payerName)} 墊付
                             </span>
                             <span>共 ${splitEntries.length} 人分攤</span>
@@ -1329,42 +1401,41 @@
                     `;
                 }
                 
-                // 產生分攤對象摘要標籤
                 const splitBadges = splitEntries.map(([mId, share]) => {
                     const mName = memberMap[mId] || '未知';
-                    return `<span class="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-md mr-1 mb-1 tabular-nums">${escapeHtml(mName)}: $${formatMoney(share)}</span>`;
+                    return `<span class="inline-block bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 text-xs px-2 py-0.5 rounded-md mr-1 mb-1 tabular-nums">${escapeHtml(mName)}: $${formatMoney(share)}</span>`;
                 }).join('');
 
                 const splitTypeBadge = exp.splitType === 'equal' 
-                    ? `<span class="text-[11px] bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-medium">平均分攤</span>`
-                    : `<span class="text-[11px] bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full font-medium">自訂分攤</span>`;
+                    ? `<span class="text-xs bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-300 px-2 py-0.5 rounded-full font-medium">平均分攤</span>`
+                    : `<span class="text-xs bg-purple-50 dark:bg-purple-950/70 text-purple-600 dark:text-purple-300 px-2 py-0.5 rounded-full font-medium">自訂分攤</span>`;
 
                 const multiPayerBadge = payerEntries.length > 1
-                    ? `<span class="text-[11px] bg-amber-50 text-amber-700 border border-amber-200/60 px-2 py-0.5 rounded-full font-medium">多人出資</span>`
+                    ? `<span class="text-xs bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60 px-2 py-0.5 rounded-full font-medium">多人出資</span>`
                     : '';
 
                 return `
-                    <div class="p-4 rounded-xl border ${isEditing ? 'border-indigo-400 bg-indigo-50/20' : 'border-gray-100 bg-gray-50/40 hover:bg-white hover:shadow-sm'} transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="p-4 rounded-xl border ${isEditing ? 'border-indigo-400 dark:border-indigo-500 bg-indigo-50/20 dark:bg-indigo-950/30' : 'border-gray-100 dark:border-slate-800 bg-gray-50/40 dark:bg-slate-800/40 hover:bg-white dark:hover:bg-slate-800/80 hover:shadow-sm'} transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="space-y-1.5">
                             <div class="flex items-center flex-wrap gap-1.5">
-                                <span class="font-bold text-gray-800 text-sm sm:text-base">${escapeHtml(exp.title)}</span>
+                                <span class="font-bold text-gray-800 dark:text-slate-100 text-sm sm:text-base">${escapeHtml(exp.title)}</span>
                                 ${multiPayerBadge}
                                 ${splitTypeBadge}
                             </div>
                             ${payerInfoHtml}
                             <div class="pt-0.5">
-                                <span class="text-[11px] text-gray-400 mr-1">分攤 (${splitEntries.length}人)：</span>
+                                <span class="text-xs text-gray-400 dark:text-slate-500 mr-1">分攤 (${splitEntries.length}人)：</span>
                                 ${splitBadges}
                             </div>
                         </div>
 
-                        <div class="flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 pt-2 sm:pt-0 border-gray-100 shrink-0">
-                            <span class="text-base sm:text-lg font-bold text-gray-900 tabular-nums">$${formatMoney(exp.amount)}</span>
+                        <div class="flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 pt-2 sm:pt-0 border-gray-100 dark:border-slate-800 shrink-0">
+                            <span class="text-base sm:text-lg font-bold text-gray-900 dark:text-white tabular-nums">$${formatMoney(exp.amount)}</span>
                             <div class="flex items-center space-x-1 mt-1">
-                                <button onclick="startEditExpense('${exp.id}')" class="text-xs text-gray-500 hover:text-indigo-600 px-2 py-1 rounded-lg hover:bg-indigo-50 transition flex items-center">
+                                <button onclick="startEditExpense('${exp.id}')" class="text-xs text-gray-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition flex items-center">
                                     <i data-lucide="pencil" class="w-3.5 h-3.5 mr-1"></i> 編輯
                                 </button>
-                                <button onclick="deleteExpense('${exp.id}')" class="text-xs text-gray-400 hover:text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50 transition flex items-center">
+                                <button onclick="deleteExpense('${exp.id}')" class="text-xs text-gray-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 px-2 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/60 transition flex items-center">
                                     <i data-lucide="trash-2" class="w-3.5 h-3.5 mr-1"></i> 刪除
                                 </button>
                             </div>
@@ -1374,70 +1445,66 @@
             }).join('');
         }
 
-        // 渲染智慧結算面板與個人財務明細表
         function renderSettlementDashboard() {
             const { totalGroupSpend, memberStats, transactions } = calculateSettlement();
 
-            // 更新頂部數據卡片
             document.getElementById('totalGroupSpend').textContent = `$${formatMoney(totalGroupSpend)}`;
             document.getElementById('totalExpenseCount').textContent = `${appState.expenses.length} 筆`;
             document.getElementById('totalTransferCount').textContent = `${transactions.length} 筆`;
 
-            // 1. 渲染轉帳建議清單
             const settlementEl = document.getElementById('settlementList');
             if (transactions.length === 0) {
                 settlementEl.innerHTML = `
-                    <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-4 text-center">
-                        <p class="text-sm font-medium text-emerald-700 flex items-center justify-center">
+                    <div class="bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/60 rounded-xl p-4 text-center">
+                        <p class="text-sm font-medium text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
                             <i data-lucide="check-circle-2" class="w-4 h-4 mr-1.5"></i> 目前帳目已完全平衡，無需任何轉帳！
                         </p>
                     </div>
                 `;
             } else {
                 settlementEl.innerHTML = transactions.map(t => `
-                    <div class="flex items-center justify-between bg-gradient-to-r from-indigo-50/80 via-white to-emerald-50/80 border border-indigo-100/80 p-3.5 rounded-xl shadow-2xs">
+                    <div class="flex items-center justify-between bg-gradient-to-r from-indigo-50/80 via-white to-emerald-50/80 dark:from-indigo-950/40 dark:via-slate-800/80 dark:to-emerald-950/40 border border-indigo-100/80 dark:border-slate-700/80 p-3.5 rounded-xl shadow-2xs">
                         <div class="flex items-center space-x-2 sm:space-x-3 flex-wrap">
-                            <span class="font-bold text-rose-600 bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-lg text-sm">
+                            <span class="font-bold text-rose-600 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/70 border border-rose-100 dark:border-rose-900/60 px-2.5 py-1 rounded-lg text-sm">
                                 ${escapeHtml(t.fromName)}
                             </span>
-                            <span class="text-xs text-gray-400 flex items-center font-medium">
+                            <span class="text-xs text-gray-400 dark:text-slate-400 flex items-center font-medium">
                                 轉帳給 <i data-lucide="arrow-right" class="w-3.5 h-3.5 mx-1.5 text-indigo-400"></i>
                             </span>
-                            <span class="font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-lg text-sm">
+                            <span class="font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-100 dark:border-emerald-900/60 px-2.5 py-1 rounded-lg text-sm">
                                 ${escapeHtml(t.toName)}
                             </span>
                         </div>
-                        <div class="text-base sm:text-lg font-extrabold text-indigo-700 shrink-0 ml-2 tabular-nums">
+                        <div class="text-base sm:text-lg font-extrabold text-indigo-700 dark:text-indigo-300 shrink-0 ml-2 tabular-nums">
                             $${formatMoney(t.amount)}
                         </div>
                     </div>
                 `).join('');
             }
 
-            // 2. 渲染個人財務明細表
             const tableBody = document.getElementById('memberBalanceTable');
             if (memberStats.length === 0) {
                 tableBody.innerHTML = `
                     <tr>
-                        <td colspan="4" class="py-6 text-center text-xs text-gray-400">尚無成員資料</td>
+                        <td colspan="4" class="py-6 text-center text-xs text-gray-400 dark:text-slate-500">尚無成員資料</td>
                     </tr>
                 `;
             } else {
                 tableBody.innerHTML = memberStats.map(s => {
                     let netBadge = '';
                     if (s.net > 0.01) {
-                        netBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-50 text-emerald-600">應收回 +$${formatMoney(s.net)}</span>`;
+                        netBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-300">應收回 +$${formatMoney(s.net)}</span>`;
                     } else if (s.net < -0.01) {
-                        netBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-rose-50 text-rose-600">應支付 -$${formatMoney(Math.abs(s.net))}</span>`;
+                        netBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-300">應支付 -$${formatMoney(Math.abs(s.net))}</span>`;
                     } else {
-                        netBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-500">已結清 $0</span>`;
+                        netBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400">已結清 $0</span>`;
                     }
 
                     return `
-                        <tr class="hover:bg-gray-50/50 transition">
-                            <td class="py-3 px-3 font-semibold text-gray-800">${escapeHtml(s.name)}</td>
-                            <td class="py-3 px-3 text-right text-gray-600">$${formatMoney(s.paid)}</td>
-                            <td class="py-3 px-3 text-right text-gray-600">$${formatMoney(s.owed)}</td>
+                        <tr class="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition">
+                            <td class="py-3 px-3 font-semibold text-gray-800 dark:text-slate-100">${escapeHtml(s.name)}</td>
+                            <td class="py-3 px-3 text-right text-gray-600 dark:text-slate-300">$${formatMoney(s.paid)}</td>
+                            <td class="py-3 px-3 text-right text-gray-600 dark:text-slate-300">$${formatMoney(s.owed)}</td>
                             <td class="py-3 px-3 text-right">${netBadge}</td>
                         </tr>
                     `;
@@ -1500,7 +1567,6 @@
 
             const textToCopy = lines.join('\n');
 
-            // 使用 textarea 與 document.execCommand('copy') 確保在所有環境與 iFrame 內都能穩定複製
             const textArea = document.createElement('textarea');
             textArea.value = textToCopy;
             textArea.style.position = 'fixed';
@@ -1522,7 +1588,6 @@
             document.body.removeChild(textArea);
         }
 
-        // 防 XSS 跳脫字元
         function escapeHtml(str) {
             if (!str) return '';
             return String(str)
@@ -1537,8 +1602,8 @@
         // 8. 應用程式初始化
         // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
+            loadUiPrefs();
             const hasSavedData = loadState();
-            // 若是第一次開啟且無歷史紀錄，自動載入一組包含多人出資的範例
             if (!hasSavedData) {
                 loadDemoData(true);
             } else {
